@@ -857,168 +857,83 @@ print(torch.argmax(res, dim=1))
 
 **_Алгоритм использует в качестве данных для обучения и предсказания нечеткие числа, подходит для небольших задач обучения_**
 
-Запросы по получению предсказаний модели принимаются по адресу `/api/fuzzy_nn2/get`, Методы `GET`, `POST`
+```python
+from src.fuzzyops.fuzzy_numbers import Domain
+from src.fuzzyops.fuzzy_neural_net import FuzzyNNetwork
 
-**_Примечание: Данные передаются в теле запроса_**
+# Инициалиция модели
+"""
+layerSize - список, длина которого соответствует количеству слоев в нечеткой сети, а элементы, количество нейронов 
+в каждом слое; 
 
-Формат входных данных .json:
+fuzzyType - кортеж из трех элементов для задания доменной области для нечетких чисел (первое число - 
+левая граница, второе число - правая граница, третье - шаг); 
 
-```json
-{
-  "config": {
-    "layerSize": [
-      2,
-      2,
-      1
-    ],
-    "domainValues": [
-      -100,
-      100,
-      1
-    ],
-    "method": "minimax",
-    "fuzzyType": "triangular",
-    "actiovationType": "linear",
-    "epochs": 100
-  },
-  "X_Train": [
-    [
-      {
-        "name": "Inside1",
-        "params": [
-          3,
-          4,
-          6
-        ]
-      },
-      {
-        "name": "Outside1",
-        "params": [
-          2,
-          3,
-          7
-        ]
-      }
-    ],
-    [
-      {
-        "name": "Inside2",
-        "params": [
-          2,
-          3,
-          5
-        ]
-      },
-      {
-        "name": "Outside2",
-        "params": [
-          3,
-          5,
-          6
-        ]
-      }
-    ],
-    [
-      {
-        "name": "Inside3",
-        "params": [
-          0,
-          1,
-          2
-        ]
-      },
-      {
-        "name": "Outside3",
-        "params": [
-          -1,
-          0,
-          1
-        ]
-      }
-    ]
-  ],
-  "y_train": [
-    [
-      {
-        "name": "Power1",
-        "params": [
-          -1,
-          3,
-          5
-        ]
-      }
-    ],
-    [
-      {
-        "name": "Power2",
-        "params": [
-          0,
-          2,
-          4
-        ]
-      }
-    ],
-    [
-      {
-        "name": "Power3",
-        "params": [
-          -1,
-          0,
-          3
-        ]
-      }
-    ]
-  ],
-  "input_data": [
-    {
-      "name": "Inside",
-      "params": [
-        -1,
-        0,
-        1
-      ]
-    },
-    {
-      "name": "Outside",
-      "params": [
-        -1,
-        2,
-        3
-      ]
-    }
-  ]
-}
-```
+method - 'minimax' - метод для нечетких вычислений ("minimax" - 
+минимаксный, "prob" - вероятностный); 
 
-где: 
- * config - настройки для нечеткой нейтронной сети;
- * layerSize - список, длина которого соответствует количеству слоев в нечеткой сети, а элементы, количество нейронов в каждом слое;
- * domainValues - список из трех элементов для задания доменной области для нечетких чисел (первое число - левая граница, второе число - правая граница, третье - шаг);
- * method - метод для нечетких вычислений ("minimax" - минимаксный, "prob" - вероятностный);
- * fuzzyType - тип функции принадлежности, доступны следующие значения: "gauss" - гауссовское число, "trapezoidal" - трапецеидальное, "triangular" - треугольное (для всех нечетких чисел в данных тип должен быть одинаковый, поэтому задается 1 раз);
- * actiovationType - тип функции активации в слоях ("linear", "relu);
- * epochs - число эпох при обучении;
- * X_Train - двумерный массив, где по строкам задаются число объектом, по столбам признаки (в данном случае пытаемся предсказать мощность нагревателя, которое зависит от температуры внутри и снаружи);
- * name - имя признака;
- * params - параметры функции принадлежности (в зависимости "fuzzyType" параметры функций принадлежности - для **"gauss"** - первое значение стандартное отклонение, второе значение - среднее значение; для **"trapezoidal"** - 4 значение, соответствующие следующему правилу a <= b <= c <= d, **"triangular"** - 3 значение, соответствующие следующему правилу a <= b <= c);
- * y_train - двумерный массив таргетов (предсказываемая переменная, в данном случае мощность нагревателя);
- * name - имя переменной;
- * params - параметры функции принадлежности (в зависимости "fuzzyType" параметры функций принадлежности - для **"gauss"** - первое значение стандартное отклонение, второе значение - среднее значение; для **"trapezoidal"** - 4 значение, соответствующие следующему правилу a <= b <= c <= d, **"triangular"** - 3 значение, соответствующие следующему правилу a <= b <= c);
- * input_data - одномерный массив с данными для предсказания в порядке, в котором были переданы обучающие данные (сначала "Inside", затем "Outside");
+fuzzyType - тип функции принадлежности, доступны следующие значения: "gauss" - гауссовское 
+число, "trapezoidal" - трапецеидальное, "triangular" - треугольное (для всех нечетких чисел в данных тип должен быть 
+одинаковый, поэтому задается 1 раз); 
+ 
+activationType - тип функции активации в слоях ("linear", "relu);
+"""
+# Инициалиция модели
+fuzzyType = 'triangular'
+layerSize = [2, 2, 1]
+domainVals = (-100, 100)
+activationType = 'linear'
+method = 'minimax'
 
-Формат выходных данных .json:
+nn = FuzzyNNetwork(
+    layerSize,
+    domainVals,
+    method,
+    fuzzyType,
+    activationType
+)
+"""Определение необходимой мощности нагревателя (нечеткое значение больше-меньше), которое зависит от температуры 
+внутри помещения и температуры снаружи помещения. 
+"""
+test_domain = Domain((-100, 100), name='test_domain', method='minimax')
 
-```json
-{
- "data": {"res": [4]}, "message": "ok", "status": 200
-}
-```
+# создание набора данных из нечетких чисел
+test_domain.create_number(fuzzyType, 3, 4, 6, name='Inside1')
+test_domain.create_number(fuzzyType, 2, 3, 7, name='Outside1')
+test_domain.create_number(fuzzyType, -1, 3, 5, name='Power1')
 
-где: 
- * data - данные;
- * res - предсказание алгоритма (числовое значение);
- * message - сообщение;
- * status - статус, код возврата сервера. 
+test_domain.create_number(fuzzyType, 2, 3, 5, name='Inside2')
+test_domain.create_number(fuzzyType, 3, 5, 6, name='Outside2')
+test_domain.create_number(fuzzyType, 0, 2, 4, name='Power2')
+
+test_domain.create_number(fuzzyType, 0, 1, 2, name='Inside3')
+test_domain.create_number(fuzzyType, -1, 0, 1, name='Outside3')
+test_domain.create_number(fuzzyType, -1, 0, 3, name='Power3')
+
+# Создаем данные для модели
+X_train = [
+    [test_domain.Inside1, test_domain.Outside1],
+    [test_domain.Inside2, test_domain.Outside2],
+    [test_domain.Inside3, test_domain.Outside3],
+]
+
+y_train = [
+    [test_domain.Power1],
+    [test_domain.Power2],
+    [test_domain.Power3],
+]
+
+test_domain.create_number(fuzzyType, -1, 0, 1, name='Inside')
+test_domain.create_number(fuzzyType, -1, 0, 1, name='Outside')
+
+X_test = [test_domain.Inside, test_domain.Outside]
+
+nn.fit(X_train, y_train, 100)
+
+result = nn.predict(X_test)
+
+print(result)
+``` 
 
 
 

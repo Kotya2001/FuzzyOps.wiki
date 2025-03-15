@@ -418,128 +418,57 @@ print(fd, res)
 
 ### 7. Алгоритм решения задачи о назначениях на нечетком графе
 
-**_Задача поиска оптимального соответствия между двумя наборами элементов, обычно "исходными" и "целевыми". Примерами могут быть назначение работников к задачам, распределение ресурсов и многие другие прикладные ситуации. В задаче используется нечеткий граф, выполняющий роль двудольного графа в задаче о назначении. В примере используются данные для задачи о назначении работникам каких-либо задач или поручений_**
+```python
+# импорт класса нечеткого графа
+from fuzzyops.graphs.fuzzgraph import FuzzyGraph
+# импорт решаееля задачи о назначении
+from fuzzyops.sequencing_assignment import FuzzySASolver
 
-Запросы по нахождению доминирующего множества принимаются по адресу `/api/fgraph/assignment/<key>`, Метод `GET`, где key - это хэш файла (Ключ в Redis)
-(Пример адреса: `/api/fgraph/assignment/482f33b71662a7927cf88828770d4270df9daa7beef5900fb2f88e7dad3a7a06`)
+# создание нечеткого графа неориентированного графа (параметр edge_type = 'undirected')
+# с node_number_math_type (типом операций вычисления для вершин - 'min'),
+# с node_number_eq_type (типом операций сравнени для вершин - 'max')
+# с edge_number_math_type (типом операций вычисления для ребер - 'mean'),
+# с edge_number_eq_type (типом операций сравнени для ребер - 'base')
+# граф строится на треугольных числах
+graph = FuzzyGraph(
+            node_number_math_type='min',
+            node_number_eq_type='max',
+            edge_number_math_type='mean',
+            edge_number_eq_type='base',
+        )
 
-**_Примечание: Данные передаются в теле запроса_**
+solver = FuzzySASolver()
+solver.load_graph(graph)
 
-также необходимо отправить данные в формате .json:
+# Число задач и число работников одинаково (создаем списки с названиями задач и исполнителей)
+solver.load_tasks_workers(
+    [
+        'task_A',
+        'task_B',
+        'task_C'
+    ],
+    [
+        'worker_X',
+        'worker_Y',
+        'worker_Z'
+    ]
+)
 
-```json
-{
-	"tasks": [
-		"A",
-		"B",
-		"C"
-	],
-	"workers": [
-		"X",
-		"Y",
-		"Z"
-	],
-	"fuzzyCosts": [
-		{
-			"task": "A",
-			"worker": "X",
-			"fuzzyCost": [
-				6,
-				1,
-				2
-			]
-		},
-		{
-			"task": "A",
-			"worker": "Y",
-			"fuzzyCost": [
-				3,
-				1,
-				1
-			]
-		},
-		{
-			"task": "B",
-			"worker": "Z",
-			"fuzzyCost": [
-				3,
-				1,
-				2
-			]
-		},
-		{
-			"task": "C",
-			"worker": "X",
-			"fuzzyCost": [
-				2,
-				1,
-				1
-			]
-		},
-		{
-			"task": "C",
-			"worker": "Y",
-			"fuzzyCost": [
-				3,
-				2,
-				1
-			]
-		},
-		{
-			"task": "C",
-			"worker": "Z",
-			"fuzzyCost": [
-				1,
-				1,
-				1
-			]
-		}
-	]
-}
+# создаем двудольный граф и назначаем ребру стоимость как нечеткое значение
+solver.load_task_worker_pair_value('task_A', 'worker_X', [6, 1, 2])
+solver.load_task_worker_pair_value('task_A', 'worker_Y', [3, 1, 1])
+solver.load_task_worker_pair_value('task_A', 'worker_Z', [2, 1, 2])
+solver.load_task_worker_pair_value('task_B', 'worker_X', [4, 2, 1])
+solver.load_task_worker_pair_value('task_B', 'worker_Y', [5, 1, 1])
+solver.load_task_worker_pair_value('task_B', 'worker_Z', [1, 1, 1])
+solver.load_task_worker_pair_value('task_C', 'worker_X', [2, 1, 1])
+solver.load_task_worker_pair_value('task_C', 'worker_Y', [3, 2, 1])
+solver.load_task_worker_pair_value('task_C', 'worker_Z', [2, 1, 2])
+
+result = solver.solve()
+# результат - какому исполнителю какую задачу назначить и итоговая стоимость
+print(result)
 ```
-
-
-где: 
- * tasks - список именования задач (строковые значения), набор элементов из одной области двудольного графа;
- * workers - список именования работников (строковые значения), наболе элементов из противоположной области двудольного графа;
- * fuzzyCosts - список с информацией о двудольном графе (как элементы из tasks сопоставлены с элементами из workers и какие нечеткие числа назначены этим ребрам);
- * task - именование задачи из tasks;
- * worker - именование задачи из workers;
- * fuzzyCost - массив с тремя значениями – правая граница нечеткого числа, середина, левая граница.
-
-Пример ответа сервера, формат .json:
-
-```json
-{
-	"assignments": [
-		{
-			"task": "C",
-			"worker": "X"
-		},
-		{
-			"task": "A",
-			"worker": "Y"
-		},
-		{
-			"task": "B",
-			"worker": "Z"
-		}
-	],
-	"cost": [
-		8,
-		1,
-		2
-	]
-}
-```
-
-где:
- * data - данные; 
- * assignments - список результатов расчетов с информацией какому работнику какую задачу назначить;
- * cost - массив с тремя значениями – правая граница нечеткого числа, середина, левая граница, стоимость всех работ;
- * message - сообщение;
- * status - статус, код возврата сервера.
-
 
 
 ## Нечеткая метаэвристическая оптимизация (Непрерывный алгоритм муравьиных колоний)

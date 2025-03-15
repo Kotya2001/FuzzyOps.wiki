@@ -91,6 +91,47 @@ s.plot()
 mb.plot()
 ```
 
+### 5. Дефаззификация
+
+```python
+from fuzzyops.fuzzy_numbers import Domain
+
+# Создание домена (универсального множества, 'minimax' метод минимаксный)
+d = Domain((1, 10, 1), name='d', method='minimax')
+
+# Создание нечетких чисел на домене d
+d.create_number('trapezoidal', 1, 3, 5, 7, name='n2')
+
+# Дефаззификаци, методом правого максимума
+res1 = d.n2.defuzz('rmax')
+# методом центра тяжести
+res2 = d.n2.defuzz()
+# методом левого максимума
+lmax = d.n2.defuzz('lmax')
+# методом центрального максимума
+cmax = d.n2.defuzz('cmax')
+```
+
+6. Вычисление нечетких чисел на GPU
+
+```python
+from fuzzyops.fuzzy_numbers import Domain
+
+# Создание домена (универсального множества, 'minimax' метод минимаксный)
+d = Domain((1, 10, 1), name='d', method='minimax')
+
+# Создание нечетких чисел на домене d
+d.create_number('triangular', 1, 3, 5, name='n1')
+d.create_number('trapezoidal', 1, 3, 5, 7, name='n2')
+
+d.to('cuda')
+
+# Суммирование нечетких чисел
+s = d.n1 + d.n2
+
+print(s)
+```
+
 ## Нечеткие графы (нечеткие факторные модели, отношения нечеткого доминирования, нечеткие транспортные графы)
 
 ### 1. Создание нечеткого графа

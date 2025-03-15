@@ -321,60 +321,99 @@ print(dom1, dom2)
 
 ### 5. Поиск любого доминирующего множества
 
-**_Данный алгоритм находит случайное доминирующее множество в графе, не гарантируя его минимальность, но за линейное время_**
+```python
+# импорт класса нечеткого графа
+from fuzzyops.graphs.fuzzgraph import FuzzyGraph
+# импорт алгоритмов для проверки на доминантность
+from fuzzyops.graphs.algorithms.dominating import dominating_set, \
+    fuzzy_dominating_set, is_dominating
+# создание нечеткого графа неориентированного графа (параметр edge_type = 'undirected')
+# с node_number_math_type (типом операций вычисления для вершин - 'min'),
+# с node_number_eq_type (типом операций сравнени для вершин - 'max')
+# с edge_number_math_type (типом операций вычисления для ребер - 'mean'),
+# с edge_number_eq_type (типом операций сравнени для ребер - 'base')
+# граф строится на треугольных числах
+graph = FuzzyGraph(
+            node_number_math_type='min',
+            node_number_eq_type='max',
+            edge_number_math_type='mean',
+            edge_number_eq_type='base', )
 
-Запросы по нахождению любого доминирующего множества принимаются по адресу `/api/fgraph/any_dominating/<key>`, Метод `GET`, где key - это хэш файла (Ключ в Redis)
-(Пример адреса: `/api/fgraph/any_dominating/482f33b71662a7927cf88828770d4270df9daa7beef5900fb2f88e7dad3a7a06`)
+# добавление вершин
+for i in range(10):
+    graph.add_node()
 
-**_Примечание: Данные передаются в теле запроса_**
+# добавление ребер с назначением им нечеткого числа
+graph.add_edge(0, 2, [3, 1, 1])
+graph.add_edge(0, 1, [2, 1, 1])
+graph.add_edge(1, 3, [5, 1, 1])
+graph.add_edge(1, 4, [1, 1, 1])
+graph.add_edge(2, 5, [6, 1, 1])
+graph.add_edge(2, 3, [4, 1, 1])
+graph.add_edge(3, 6, [3, 1, 1])
+graph.add_edge(4, 7, [4, 1, 1])
+graph.add_edge(5, 6, [4, 1, 1])
+graph.add_edge(5, 8, [2, 1, 1])
+graph.add_edge(6, 7, [5, 1, 1])
+graph.add_edge(7, 9, [3, 1, 1])
+graph.add_edge(8, 9, [3, 1, 1])
 
-Пример ответа сервера, формат .json:
+# Находит любое доминирующее множество в заданном нечетком графе.
+fd = dominating_set(graph)
+res = is_dominating(graph, fd)
+print(res)
 
-```json
-{
- "data": {"dominating_set": [0, 3, 4, 5]}, 
- "message": "ok", 
- "status": 200
-}
 ```
-
-где:
- * data - данные о вершинах;
- * dominating_set - найденное доминирующее множество вершин;
- * message - сообщение;
- * status - статус, код возврата сервера.
 
 ### 6. Поиск доминирующего множества
 
-**_Алгоритм нахождения нечеткого множества в данной случае аналогичен алгоритму в нахождения любого доминирующего множества в пункт 5, за одним исключением – в качестве «связи между вершинами» учитываются лишь ребра, веса в которых больше переданного нечеткого числа_**
+```python
+# импорт класса нечеткого графа
+from fuzzyops.graphs.fuzzgraph import FuzzyGraph
+# импорт алгоритмов для проверки на доминантность
+from fuzzyops.graphs.algorithms.dominating import dominating_set, \
+    fuzzy_dominating_set, is_dominating
+# создание нечеткого графа неориентированного графа (параметр edge_type = 'undirected')
+# с node_number_math_type (типом операций вычисления для вершин - 'min'),
+# с node_number_eq_type (типом операций сравнени для вершин - 'max')
+# с edge_number_math_type (типом операций вычисления для ребер - 'mean'),
+# с edge_number_eq_type (типом операций сравнени для ребер - 'base')
+# граф строится на треугольных числах
+graph = FuzzyGraph(
+            node_number_math_type='min',
+            node_number_eq_type='max',
+            edge_number_math_type='mean',
+            edge_number_eq_type='base', )
 
-Запросы по нахождению доминирующего множества принимаются по адресу `/api/fgraph/dominating/<key>`, Метод `GET`, где key - это хэш файла (Ключ в Redis)
-(Пример адреса: `/api/fgraph/dominating/482f33b71662a7927cf88828770d4270df9daa7beef5900fb2f88e7dad3a7a06`)
+# добавление вершин
+for i in range(10):
+    graph.add_node()
 
-**_Примечание: Данные передаются в теле запроса_**
+# добавление ребер с назначением им нечеткого числа
+graph.add_edge(0, 2, [3, 1, 1])
+graph.add_edge(0, 1, [2, 1, 1])
+graph.add_edge(1, 3, [5, 1, 1])
+graph.add_edge(1, 4, [1, 1, 1])
+graph.add_edge(2, 5, [6, 1, 1])
+graph.add_edge(2, 3, [4, 1, 1])
+graph.add_edge(3, 6, [3, 1, 1])
+graph.add_edge(4, 7, [4, 1, 1])
+graph.add_edge(5, 6, [4, 1, 1])
+graph.add_edge(5, 8, [2, 1, 1])
+graph.add_edge(6, 7, [5, 1, 1])
+graph.add_edge(7, 9, [3, 1, 1])
+graph.add_edge(8, 9, [3, 1, 1])
 
-также необходимо отправить данные в формате .json:
+"""
+Находит доминирующее множество верщин в заданном нечетком графе,
+где соединение между узлами должно быть сильнее заданного нечеткого числа.
+"""
+fd = fuzzy_dominating_set(graph, [3, 1, 1])
+res = is_dominating(graph, fd)
 
-```json
-{
- "values": [4, 1, 1]
-}
+print(fd, res)
+
 ```
-
-где:
- * values - массив с тремя значениями – правая граница нечеткого числа, середина, левая граница;
-
-Пример ответа сервера, формат .json:
-
-```json
-{"data": {"dominating_set": [0, 1, 2, 4, 6, 7]}, "message": "ok", "status": 200}
-```
-
-где:
- * data - данные о вершинах;
- * dominating_set - найденное доминирующее множество вершин;
- * message - сообщение;
- * status - статус, код возврата сервера.
 
 
 ### 7. Алгоритм решения задачи о назначениях на нечетком графе

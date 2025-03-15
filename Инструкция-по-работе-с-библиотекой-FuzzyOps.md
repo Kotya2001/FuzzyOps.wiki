@@ -177,38 +177,49 @@ matrix = graph.get_adjacency_matrix()
 
 ### 2. Поиск кратчайшего расстояние между вершинами
 
-Запросы по поиску кратчайшего расстояние между вершинами (предварительно нужно создать граф) принимаются по адресу `/api/fgraph/shortest_path/<key>`, Метод `GET`, где key - это хэш файла (Ключ в Redis)
-(Пример адреса: `/api/fgraph/shortest_path/482f33b71662a7927cf88828770d4270df9daa7beef5900fb2f88e7dad3a7a06`)
+```python
+# импорт класса нечеткого графа
+from fuzzyops.graphs.fuzzgraph import FuzzyGraph
+from fuzzyops.graphs.algorithms.transport import shortest_path
+# создание нечеткого графа неориентированного графа (параметр edge_type = 'undirected')
+# с node_number_math_type (типом операций вычисления для вершин - 'min'),
+# с node_number_eq_type (типом операций сравнени для вершин - 'max')
+# с edge_number_math_type (типом операций вычисления для ребер - 'mean'),
+# с edge_number_eq_type (типом операций сравнени для ребер - 'base')
+# граф строится на треугольных числах
+graph = FuzzyGraph(
+            node_number_math_type='min',
+            node_number_eq_type='max',
+            edge_number_math_type='mean',
+            edge_number_eq_type='base', )
 
-**_Примечание: Данные передаются в теле запроса_**
+# добавление вершин
+for i in range(10):
+    graph.add_node()
 
-также необходимо отправить данные в формате .json:
+# добавление ребер с назначением им нечеткого числа
+graph.add_edge(0, 2, [3, 1, 1])
+graph.add_edge(0, 1, [2, 1, 1])
+graph.add_edge(1, 3, [5, 1, 1])
+graph.add_edge(1, 4, [1, 1, 1])
+graph.add_edge(2, 5, [6, 1, 1])
+graph.add_edge(2, 3, [4, 1, 1])
+graph.add_edge(3, 6, [3, 1, 1])
+graph.add_edge(4, 7, [4, 1, 1])
+graph.add_edge(5, 6, [4, 1, 1])
+graph.add_edge(5, 8, [2, 1, 1])
+graph.add_edge(6, 7, [5, 1, 1])
+graph.add_edge(7, 9, [3, 1, 1])
+graph.add_edge(8, 9, [3, 1, 1])
 
-```json
-{
- "path": "1 2"
-}
+# получение матрицы инцедентности
+matrix = graph.get_adjacency_matrix()
+
+# Поиск кратчайшего пути между вершинами
+computedPath = shortest_path(graph, 0, 9)
+
+print(computedPath) # {'path': [0, 1, 4, 7, 9], 'len': [10, 1.0, 1.0]}
 ```
-
-где:
- * path - это строка, состоящая из двух чисел (номера вершин графа, между которыми необходимо найти расстояние).
-
-
-Пример ответа сервера, формат .json:
-
-```json
-{
- "data": {"path": [1, 0, 2], "values": [5, 1, 1]},
- "message": "ok",
- "status": 200
-}
-```
-
-где:
- * path - это строка, состоящая из двух чисел (номера вершин графа, между которыми необходимо найти расстояние);
- * values - массив с тремя значениями – правая граница нечеткого числа, середина, левая граница;
- * message - сообщение;
- * status - статус, код возврата сервера.
 
 ### 3. Кластеризация факторного графа
 

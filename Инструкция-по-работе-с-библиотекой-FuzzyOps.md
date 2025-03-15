@@ -269,6 +269,7 @@ print(clusters)
 
 ### 4. Проверка доминирующего множества
 
+```python
 # импорт класса нечеткого графа
 from fuzzyops.graphs.fuzzgraph import FuzzyGraph
 # импорт алгоритмов для проверки на доминантность
@@ -316,6 +317,7 @@ dom1 = is_dominating(graph, {8, 9, 6, 0})
 dom2 = is_dominating(graph, {8, 9, 6, 0, 1})
 
 print(dom1, dom2)
+```
 
 ### 5. Поиск любого доминирующего множества
 

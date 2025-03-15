@@ -180,6 +180,7 @@ matrix = graph.get_adjacency_matrix()
 ```python
 # импорт класса нечеткого графа
 from fuzzyops.graphs.fuzzgraph import FuzzyGraph
+# импорт алгоритмов для поиска кратчайшего пути
 from fuzzyops.graphs.algorithms.transport import shortest_path
 # создание нечеткого графа неориентированного графа (параметр edge_type = 'undirected')
 # с node_number_math_type (типом операций вычисления для вершин - 'min'),
@@ -215,10 +216,10 @@ graph.add_edge(8, 9, [3, 1, 1])
 # получение матрицы инцедентности
 matrix = graph.get_adjacency_matrix()
 
-# Поиск кратчайшего пути между вершинами
+# Поиск кратчайшего пути между вершинами (список вершин - путь)
 computedPath = shortest_path(graph, 0, 9)
 
-print(computedPath) # {'path': [0, 1, 4, 7, 9], 'len': [10, 1.0, 1.0]}
+print(computedPath)
 ```
 
 ### 3. Кластеризация факторного графа
@@ -226,6 +227,7 @@ print(computedPath) # {'path': [0, 1, 4, 7, 9], 'len': [10, 1.0, 1.0]}
 ```python
 # импорт класса нечеткого графа
 from fuzzyops.graphs.fuzzgraph import FuzzyGraph
+# импорт алгоритмов для MLE кластеризация
 from fuzzyops.graphs.algorithms.factoring import mle_clusterization_factors
 # создание нечеткого графа неориентированного графа (параметр edge_type = 'undirected')
 # с node_number_math_type (типом операций вычисления для вершин - 'min'),
@@ -261,47 +263,59 @@ graph.add_edge(8, 9, [3, 1, 1])
 # Список индексов кластеров, к которым принадлежит каждый узел графа.
 clusters = mle_clusterization_factors(graph, 2)
 
-print(clusters) # [0, 1, 1, 1, 0, 0, 0, 1, 1, 1]
+print(clusters)
 ```
 
 
 ### 4. Проверка доминирующего множества
 
-**_Проверка является ли множество вершин доминирующим для заданного графа._**
-**_Доминирующее множество - это подмножество узлов графа, такое что, каждый узел графа либо принадлежит этому подмножеству, либо смежен с хотя бы одним узлом из этого подмножества. Алгоритм просто проверяет отношение доминирования, не учитывая веса и не проверяя, является ли это множество минимальным доминирующим_**
+# импорт класса нечеткого графа
+from fuzzyops.graphs.fuzzgraph import FuzzyGraph
+# импорт алгоритмов для проверки на доминантность
+from fuzzyops.graphs.algorithms.dominating import dominating_set, \
+    fuzzy_dominating_set, is_dominating
+# создание нечеткого графа неориентированного графа (параметр edge_type = 'undirected')
+# с node_number_math_type (типом операций вычисления для вершин - 'min'),
+# с node_number_eq_type (типом операций сравнени для вершин - 'max')
+# с edge_number_math_type (типом операций вычисления для ребер - 'mean'),
+# с edge_number_eq_type (типом операций сравнени для ребер - 'base')
+# граф строится на треугольных числах
+graph = FuzzyGraph(
+            node_number_math_type='min',
+            node_number_eq_type='max',
+            edge_number_math_type='mean',
+            edge_number_eq_type='base', )
 
-Запросы по проверке доминирующего множества принимаются по адресу `/api/fgraph/is_dominating/<key>`, Метод `GET`, где key - это хэш файла (Ключ в Redis)
-(Пример адреса: `/api/fgraph/is_dominating/482f33b71662a7927cf88828770d4270df9daa7beef5900fb2f88e7dad3a7a06`)
+# добавление вершин
+for i in range(10):
+    graph.add_node()
 
-**_Примечание: Данные передаются в теле запроса_**
+# добавление ребер с назначением им нечеткого числа
+graph.add_edge(0, 2, [3, 1, 1])
+graph.add_edge(0, 1, [2, 1, 1])
+graph.add_edge(1, 3, [5, 1, 1])
+graph.add_edge(1, 4, [1, 1, 1])
+graph.add_edge(2, 5, [6, 1, 1])
+graph.add_edge(2, 3, [4, 1, 1])
+graph.add_edge(3, 6, [3, 1, 1])
+graph.add_edge(4, 7, [4, 1, 1])
+graph.add_edge(5, 6, [4, 1, 1])
+graph.add_edge(5, 8, [2, 1, 1])
+graph.add_edge(6, 7, [5, 1, 1])
+graph.add_edge(7, 9, [3, 1, 1])
+graph.add_edge(8, 9, [3, 1, 1])
 
-также необходимо отправить данные в формате .json:
+"""
+Проверяет, является ли заданное множество узлов доминирующим в нечетком графе.
 
-```json
-{
- "dominating": [3, 4, 5]
-}
-```
+Доминирующее множество - это подмножество узлов графа, такое что
+каждый узел графа либо принадлежит этому подмножеству, либо смежен с
+хотя бы одним узлом из этого подмножества.
+"""
+dom1 = is_dominating(graph, {8, 9, 6, 0})
+dom2 = is_dominating(graph, {8, 9, 6, 0, 1})
 
-где:
- * dominating - список вершин графа (множество), которое надо проверить на доминантность.
-
-Пример ответа сервера, формат .json:
-
-```json
-{
- "data": {"is_dominating": false}, 
- "message": "ok",
- "status": 200
-}
-```
-
-где:
- * data - данные о кластерах;
- * is_dominating - true, false - является ли множество доминирующем или нет;
- * message - сообщение;
- * status - статус, код возврата сервера.
-
+print(dom1, dom2)
 
 ### 5. Поиск любого доминирующего множества
 

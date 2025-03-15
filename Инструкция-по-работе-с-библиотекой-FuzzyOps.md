@@ -1081,13 +1081,13 @@ from fuzzyops.fuzzy_msa import fuzzy_pareto_solver
 # Создание домена для нечетких чисел
 d = Domain((0, 101), name='d', method='minimax')
 
-# создание нечетких чисел для критерия 1
+# создание нечетких чисел для критерия 1 (Цена)
 d.create_number('triangular', 1, 5, 11, name="x11")
 d.create_number('triangular', 3, 5, 7, name='x12')
 d.create_number('triangular', 0, 9, 13, name='x13')
 d.create_number('triangular', 4, 5, 7, name='x14')
 
-# создание нечетких чисел для критерия 2
+# создание нечетких чисел для критерия 2 (Качество)
 d.create_number('triangular', 3, 6, 13, name='x21')
 d.create_number('triangular', 2, 7, 11, name='x22')
 d.create_number('triangular', 5, 6, 7, name='x23')
@@ -1114,7 +1114,7 @@ print(pareto)
 ```python
 from fuzzyops.fuzzy_numbers import Domain, FuzzyNumber, memberships
 
-from fuzzyops.fuzzy_msa import fuzzy_pareto_solver, fuzzy_sum_solver
+from fuzzyops.fuzzy_msa import fuzzy_sum_solver
 
 """
 Нечеткая граница Парето
@@ -1123,13 +1123,13 @@ from fuzzyops.fuzzy_msa import fuzzy_pareto_solver, fuzzy_sum_solver
 # Создание домена для нечетких чисел
 d = Domain((0, 101), name='d', method='minimax')
 
-# создание нечетких чисел для критерия 1
+# создание нечетких чисел для критерия 1 (Цена)
 d.create_number('triangular', 1, 5, 11, name="x11")
 d.create_number('triangular', 3, 5, 7, name='x12')
 d.create_number('triangular', 0, 9, 13, name='x13')
 d.create_number('triangular', 4, 5, 7, name='x14')
 
-# создание нечетких чисел для критерия 2
+# создание нечетких чисел для критерия 2 (Качество)
 d.create_number('triangular', 3, 6, 13, name='x21')
 d.create_number('triangular', 2, 7, 11, name='x22')
 d.create_number('triangular', 5, 6, 7, name='x23')
@@ -1142,15 +1142,7 @@ solutions = [
     [d.x14, d.x24],
 ]
 
-# Определение нечеткой границы Парето
-pareto = fuzzy_pareto_solver(solutions)
-print(pareto)
-
-
-"""
-Нечеткая взвешенная сумма
-"""
-
+# Создание весов для каждого критерия (Цена, качество)
 d.create_number('triangular', 1, 5, 11, name='weight1')
 d.create_number('triangular', 3, 5, 7, name='weight2')
 
@@ -1160,7 +1152,6 @@ criteria_weights = [d.weight1, d.weight2]
 weighted_sum = fuzzy_sum_solver(criteria_weights, solutions)
 print("Нечеткая взвешенная сумма:", weighted_sum)
 ```
-
 
 
 ### 3. Нечеткие попарные сравнения
@@ -1246,6 +1237,7 @@ d.create_number('triangular', 5, 6, 7, name='cw31')
 d.create_number('triangular', 1, 4, 7, name='cw32')
 d.create_number('triangular', 2, 7, 11, name='cw33')
 
+# Веса по каждому критерию
 criteria_weights = [
     [d.cw11, d.cw12, d.cw13],
     [d.cw21, d.cw22, d.cw23],
@@ -1258,6 +1250,7 @@ d.create_number('triangular', 3, 6, 13, name='cc12')
 d.create_number('triangular', 5, 6, 7, name='cc21')
 d.create_number('triangular', 2, 7, 11, name='cc22')
 
+# Оценки критериев (критерий стоимости) по каждой альтернативе
 cost_comparisons = [
     [d.cc11, d.cc12],
     [d.cc21, d.cc22],
@@ -1269,7 +1262,7 @@ d.create_number('triangular', 2, 7, 11, name='qc12')
 d.create_number('triangular', 3, 6, 13, name='qc21')
 d.create_number('triangular', 3, 6, 13, name='qc22')
 
-
+# Оценки критериев (критерий качества) по каждой альтернативе
 quality_comparisons = [
     [d.qc11, d.qc12],
     [d.qc21, d.qc22],
@@ -1281,6 +1274,7 @@ d.create_number('triangular', 3, 5, 7, name='rc12')
 d.create_number('triangular', 4, 5, 7, name='rc21')
 d.create_number('triangular', 3, 6, 13, name='rc22')
 
+# Оценки критериев (критерий надежности) по каждой альтернативе
 reliability_comparisons = [
     [d.rc11, d.rc12],
     [d.rc21, d.rc22],

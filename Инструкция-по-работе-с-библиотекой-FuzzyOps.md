@@ -1070,10 +1070,9 @@ else:
 **_Алгоритм используется для проверки данных на доминирование другими решениями. Решение считается принадлежащим границе Парето только если оно не доминируется ни одним другим, Например можно произвести оценку среди какого-либо множества данных, предположим, имеется 4 поставщика продукции, имеются два нечетких критерия выбора (Цена и качество) - необходимо найти оптимальный набор (Множество Парето)_**
 
 ```python
-from fuzzyops.fuzzy_numbers import Domain, FuzzyNumber, memberships
+from fuzzyops.fuzzy_numbers import Domain
 
-from fuzzyops.fuzzy_msa import fuzzy_pareto_solver, fuzzy_sum_solver, \
-    fuzzy_pairwise_solver, fuzzy_hierarchy_solver
+from fuzzyops.fuzzy_msa import fuzzy_pareto_solver
 
 """
 Нечеткая граница Парето
@@ -1112,143 +1111,55 @@ print(pareto)
 
 **_Алгоритм используется для оценки по критериям альтернатив с дополнительными весами по каждому критерию, с помощью метода взвешенной суммы_**
 
+```python
+from fuzzyops.fuzzy_numbers import Domain, FuzzyNumber, memberships
 
-Запросы по получению Нечеткой взвешенной суммы принимаются по адресу `/api/fuzzy_msa/get`, Методы `GET`, `POST`
+from fuzzyops.fuzzy_msa import fuzzy_pareto_solver, fuzzy_sum_solver
 
-**_Примечание: Данные передаются в теле запроса_**
+"""
+Нечеткая граница Парето
+"""
 
-Формат входных данных .json:
+# Создание домена для нечетких чисел
+d = Domain((0, 101), name='d', method='minimax')
 
-```json
-{
-	"domain": {
-		"start": 0,
-		"stop": 101,
-		"step": 1
-	},
-	"numType": "triangular",
-	"data": {
-		"criteria_weights": [
-			{
-				"range": [
-					1,
-					5,
-					11
-				],
-				"name": "w1"
-			},
-			{
-				"range": [
-					3,
-					5,
-					7
-				],
-				"name": "w2"
-			}
-		],
-		"alternatives_scores": [
-			[
-				{
-					"range": [
-						1,
-						5,
-						11
-					],
-					"name": "cost1"
-				},
-				{
-					"range": [
-						3,
-						6,
-						13
-					],
-					"name": "quality1"
-				}
-			],
-			[
-				{
-					"range": [
-						3,
-						5,
-						7
-					],
-					"name": "cost2"
-				},
-				{
-					"range": [
-						2,
-						7,
-						11
-					],
-					"name": "quality2"
-				}
-			],
-			[
-				{
-					"range": [
-						0,
-						9,
-						13
-					],
-					"name": "cost3"
-				},
-				{
-					"range": [
-						5,
-						6,
-						7
-					],
-					"name": "quality3"
-				}
-			],
-			[
-				{
-					"range": [
-						4,
-						5,
-						7
-					],
-					"name": "cost4"
-				},
-				{
-					"range": [
-						1,
-						4,
-						7
-					],
-					"name": "quality4"
-				}
-			]
-		]
-	}
-}
+# создание нечетких чисел для критерия 1
+d.create_number('triangular', 1, 5, 11, name="x11")
+d.create_number('triangular', 3, 5, 7, name='x12')
+d.create_number('triangular', 0, 9, 13, name='x13')
+d.create_number('triangular', 4, 5, 7, name='x14')
+
+# создание нечетких чисел для критерия 2
+d.create_number('triangular', 3, 6, 13, name='x21')
+d.create_number('triangular', 2, 7, 11, name='x22')
+d.create_number('triangular', 5, 6, 7, name='x23')
+d.create_number('triangular', 1, 4, 7, name='x24')
+
+solutions = [
+    [d.x11, d.x21],
+    [d.x12, d.x22],
+    [d.x13, d.x23],
+    [d.x14, d.x24],
+]
+
+# Определение нечеткой границы Парето
+pareto = fuzzy_pareto_solver(solutions)
+print(pareto)
+
+
+"""
+Нечеткая взвешенная сумма
+"""
+
+d.create_number('triangular', 1, 5, 11, name='weight1')
+d.create_number('triangular', 3, 5, 7, name='weight2')
+
+criteria_weights = [d.weight1, d.weight2]
+
+# Взвешенная сумма
+weighted_sum = fuzzy_sum_solver(criteria_weights, solutions)
+print("Нечеткая взвешенная сумма:", weighted_sum)
 ```
-
-где:
- * task_type - тип задачи ("pareto" - "Нечеткая граница Паретто", "fsum" - "Нечеткая взвешенная сумма", "pairs" - нечеткеи попарные сравения, "hier" - нечеткая аналитическая иерархия);
- * msa_data - данные; 
- * domain - информация о домене для создания нечетких чисел (**"start"** - левая граница, **"stop"** - правая граница, **"step"** -  шаг);
- * numType - Тип функции принадлежности для создаваемых нечетких чисел ("triangular" -  теругольный тип, "trapezoidal" - трапецеидальные тип, "gauss" -  гауссовский); 
- * data - данные для задачи;
- * criteria_weights - массив нечетких весов для каждого критерия (2 критерия), данные задаются нечеткими числами - ключ "range" - массив трех значений (так как выбранный тип создания треугольный) в следующей последовательности (a <= b <= c), для трапецеидальный чисел (a <= b <= c <= d), для гауссовских два числа (стандартное отклонение, среднее значение), name - название нечеткого числа;
- * alternatives_scores - двухмерная матрица данных (в данном примере размерность матрицы 4 х 2 - 4 альтернативы (поставщика), 2 критерия), данные в матрице задаются нечеткими числами - ключ "range" - массив трех значений (так как выбранный тип создания треугольный) в следующей последовательность (a <= b <= c), для трапецеидальный чисел (a <= b <= c <= d), для гауссовских два числа (стандартное отклонение, среднее значение), name - название нечеткого числа.
-
-
-
-
-Формат выходных данных .json:
-
-```json
-{
- "data": {"result": [5.6666669845581055,5,5.999999046325684,5]}, 
- "message": "ok", 
- "status": 200}
-```
-
-где: 
- * result - Список обобщенных оценок для каждой альтернативы.
- * message - сообщение;
- * status - статус, код возврата сервера. 
 
 
 
@@ -1257,460 +1168,127 @@ print(pareto)
 **_Алгоритм используется для ранжирования альтернатив по приоритетам, также задаются значения критерия, альтернатив в качестве матрицы попарных сравнений, например есть три продукта и два критерия - необходимо отранжировать альтернативы (продукты) по критериям (цена качество)_**
 
 
-Запросы по расчету с помощью алгоритма нечетких пожарных сравнений принимаются по адресу `/api/fuzzy_msa/get`, Методы `GET`, `POST`
+```python
+from fuzzyops.fuzzy_numbers import Domain
+from fuzzyops.fuzzy_msa import fuzzy_pairwise_solver
 
-**_Примечание: Данные передаются в теле запроса_**
+# Создание домена для нечетких чисел
+d = Domain((0, 101), name='d', method='minimax')
 
-Формат входных данных .json:
+# Названия альтернатив и критериев
+alternatives = ["Продукт 1", "Продукт 2", "Продукт 3"]
+criteria = ["Стоимость", "Качество"]
 
-```json
-{
-	"domain": {
-		"start": 0,
-		"stop": 101,
-		"step": 1
-	},
-	"numType": "triangular",
-	"alternatives": [
-		"Produc1",
-		"Product2",
-		"Product3"
-	],
-	"criteria": [
-		"Cost",
-		"Quality"
-	],
-	"pairwise_matrices": [
-		[
-			[
-				{
-					"range": [
-						1,
-						2,
-						3
-					],
-					"name": "Cost11"
-				},
-				{
-					"range": [
-						1,
-						1,
-						3
-					],
-					"name": "Cost12"
-				},
-				{
-					"range": [
-						1,
-						2,
-						5
-					],
-					"name": "Cost13"
-				}
-			],
-			[
-				{
-					"range": [
-						1,
-						2,
-						4
-					],
-					"name": "Cost21"
-				},
-				{
-					"range": [
-						1,
-						2,
-						5
-					],
-					"name": "Cost22"
-				},
-				{
-					"range": [
-						2,
-						3,
-						3
-					],
-					"name": "Cost23"
-				}
-			],
-			[
-				{
-					"range": [
-						1,
-						2,
-						3
-					],
-					"name": "Cost31"
-				},
-				{
-					"range": [
-						2,
-						2,
-						2
-					],
-					"name": "Cost32"
-				},
-				{
-					"range": [
-						1,
-						2,
-						5
-					],
-					"name": "Cost33"
-				}
-			]
-		],
-		[
-			[
-				{
-					"range": [
-						1,
-						2,
-						5
-					],
-					"name": "Quality11"
-				},
-				{
-					"range": [
-						2,
-						3,
-						4
-					],
-					"name": "Quality12"
-				},
-				{
-					"range": [
-						1,
-						2,
-						3
-					],
-					"name": "Quality13"
-				}
-			],
-			[
-				{
-					"range": [
-						1,
-						2,
-						5
-					],
-					"name": "Quality21"
-				},
-				{
-					"range": [
-						1,
-						3,
-						4
-					],
-					"name": "Quality22"
-				},
-				{
-					"range": [
-						2,
-						3,
-						3
-					],
-					"name": "Quality23"
-				}
-			],
-			[
-				{
-					"range": [
-						1,
-						3,
-						4
-					],
-					"name": "Quality31"
-				},
-				{
-					"range": [
-						2,
-						3,
-						3
-					],
-					"name": "Quality32"
-				},
-				{
-					"range": [
-						1,
-						2,
-						4
-					],
-					"name": "Quality33"
-				}
-			]
-		]
-	]
-}
+# Данные для матрицы попарных сравнений: для каждой альтернативы и каждого критерия мы строим 
+# матрицу попарных сравнений, в которой сравниваются альтернативы по степени предпочтения по заданному критерию. 
+d.create_number('triangular', 1, 2, 3, name='Cost11')
+d.create_number('triangular', 1, 1, 3, name='Cost12')
+d.create_number('triangular', 1, 2, 5, name='Cost13')
+
+d.create_number('triangular', 1, 2, 4, name='Cost21')
+d.create_number('triangular', 1, 2, 5, name='Cost22')
+d.create_number('triangular', 2, 3, 3, name='Cost23')
+
+d.create_number('triangular', 1, 2, 3, name='Cost31')
+d.create_number('triangular', 2, 2, 2, name='Cost32')
+d.create_number('triangular', 1, 2, 5, name='Cost33')
+
+d.create_number('triangular', 1, 2, 5, name='Quality11')
+d.create_number('triangular', 2, 3, 4, name='Quality12')
+d.create_number('triangular', 1, 2, 3, name='Quality13')
+
+d.create_number('triangular', 1, 2, 5, name='Quality21')
+d.create_number('triangular', 1, 3, 4, name='Quality22')
+d.create_number('triangular', 2, 2, 3, name='Quality23')
+
+d.create_number('triangular', 1, 3, 4, name='Quality31')
+d.create_number('triangular', 2, 3, 3, name='Quality32')
+d.create_number('triangular', 1, 2, 4, name='Quality33')
+
+# матрица попарных оценок всех продуктов по 2 критериям
+pairwise_matrices = [
+    [
+        [d.Cost11, d.Cost12, d.Cost13],
+        [d.Cost21, d.Cost22, d.Cost23],
+        [d.Cost31, d.Cost32, d.Cost33],
+    ],
+    [
+        [d.Quality11, d.Quality12, d.Quality13],
+        [d.Quality21, d.Quality22, d.Quality23],
+        [d.Quality31, d.Quality32, d.Quality33],
+    ],
+]
+# Попарные сравнения
+pairwise_result = fuzzy_pairwise_solver(alternatives, criteria, pairwise_matrices)
+print("Нечеткие попарные сравнения:", pairwise_result)
 ```
-
-где: 
- * task_type - тип задачи ("pareto" - "Нечеткая граница Паретто", "fsum" - "Нечеткая взвешенная сумма", "pairs" - нечеткеи попарные сравения, "hier" - нечеткая аналитическая иерархия);
- * msa_data - данные;
- * domain - информация о домене для создания нечетких чисел (**"start"** - левая граница, **"stop"** - правая граница, **"step"** -  шаг);
- * numType - Тип функции принадлежности для создаваемых нечетких чисел ("triangular" -  теругольный тип, "trapezoidal" - трапецеидальные тип, "gauss" -  гауссовский); 
- * alternatives - список названий альтернатив;
- * criteria - список названий критериев;
- * pairwise_matrices - трехмерная матрица пожарных сравнений (размерность 2 х 3 х 3) - 2 число критериев, 3 число альтернатив 3 - число альтернатив (парарная матрица), данные задаются нечеткими числами - ключ "range" - массив трех значений (так как выбранный тип создания треугольный) в следующей последовательности (a <= b <= c), для трапецеидальный чисел (a <= b <= c <= d), для гауссовских два числа (стандартное отклонение, среднее значение), name - название нечеткого числа.
-
-
-
-Формат выходных данных .json:
-
-```json
-{
- "data": {"result":[["Produc1",0.5],["Product2",0.25],["Product3",0.25]]}, 
- "message": "ok", 
- "status": 200}
-```
-
-где: 
- * result - Список отранжированных альтернатив по построенным алгоритмом оценкам.
- * message - сообщение;
- * status - статус, код возврата сервера. 
-
 
 ### 4. Нечеткая аналитическая иерархия
 
 **_Алгоритм используется для построения обобщенных оценок методом аналитической иерархии для каждой альтернативы на основе матрицы попарных сравнений критериев, а также для с построением для каждого критерия матрицы попарного сравнения альтернатив. Например, взято два продукта с тремя критериями (качество, цена, надежность) для которых необходимо построить оценки альтернатив_**
 
-Запросы по расчету с помощью алгоритма нечеткой аналитической иерархии принимаются по адресу `/api/fuzzy_msa/get`, Методы `GET`, `POST`
+```python
+from fuzzyops.fuzzy_numbers import Domain
+from fuzzyops.fuzzy_msa import fuzzy_hierarchy_solver
 
-**_Примечание: Данные передаются в теле запроса_**
+# Создание домена для нечетких чисел
+d = Domain((0, 101), name='d', method='minimax')
 
-Формат входных данных .json:
+d.create_number('triangular', 1, 5, 11, name='cw11')
+d.create_number('triangular', 3, 5, 7, name='cw12')
+d.create_number('triangular', 0, 9, 13, name='cw13')
+
+d.create_number('triangular', 4, 5, 7, name='cw21')
+d.create_number('triangular', 3, 6, 13, name='cw22')
+d.create_number('triangular', 2, 7, 11, name='cw23')
+
+d.create_number('triangular', 5, 6, 7, name='cw31')
+d.create_number('triangular', 1, 4, 7, name='cw32')
+d.create_number('triangular', 2, 7, 11, name='cw33')
+
+criteria_weights = [
+    [d.cw11, d.cw12, d.cw13],
+    [d.cw21, d.cw22, d.cw23],
+    [d.cw31, d.cw32, d.cw33],
+]
+
+d.create_number('triangular', 3, 6, 13, name='cc11')
+d.create_number('triangular', 3, 6, 13, name='cc12')
+
+d.create_number('triangular', 5, 6, 7, name='cc21')
+d.create_number('triangular', 2, 7, 11, name='cc22')
+
+cost_comparisons = [
+    [d.cc11, d.cc12],
+    [d.cc21, d.cc22],
+]
+
+d.create_number('triangular', 5, 6, 7, name='qc11')
+d.create_number('triangular', 2, 7, 11, name='qc12')
+
+d.create_number('triangular', 3, 6, 13, name='qc21')
+d.create_number('triangular', 3, 6, 13, name='qc22')
 
 
-Формат входного файла .json:
+quality_comparisons = [
+    [d.qc11, d.qc12],
+    [d.qc21, d.qc22],
+]
 
-```json
-{
-	"domain": {
-		"start": 0,
-		"stop": 101,
-		"step": 1
-	},
-	"numType": "triangular",
-	"criteria_weights": [
-		[
-			{
-				"range": [
-					1,
-					5,
-					11
-				],
-				"name": "cw11"
-			},
-			{
-				"range": [
-					1,
-					1,
-					3
-				],
-				"name": "cw12"
-			},
-			{
-				"range": [
-					1,
-					2,
-					5
-				],
-				"name": "cw13"
-			}
-		],
-		[
-			{
-				"range": [
-					1,
-					2,
-					4
-				],
-				"name": "cw21"
-			},
-			{
-				"range": [
-					1,
-					2,
-					5
-				],
-				"name": "cw22"
-			},
-			{
-				"range": [
-					2,
-					3,
-					3
-				],
-				"name": "cw23"
-			}
-		],
-		[
-			{
-				"range": [
-					1,
-					2,
-					3
-				],
-				"name": "cw31"
-			},
-			{
-				"range": [
-					2,
-					2,
-					2
-				],
-				"name": "cw32"
-			},
-			{
-				"range": [
-					1,
-					2,
-					5
-				],
-				"name": "cw33"
-			}
-		]
-	],
-	"comparassions": [
-		[
-			[
-				{
-					"range": [
-						1,
-						2,
-						5
-					],
-					"name": "cc11"
-				},
-				{
-					"range": [
-						1,
-						2,
-						5
-					],
-					"name": "cc12"
-				}
-			],
-			[
-				{
-					"range": [
-						1,
-						2,
-						5
-					],
-					"name": "cc21"
-				},
-				{
-					"range": [
-						1,
-						2,
-						5
-					],
-					"name": "cc22"
-				}
-			]
-		],
-		[
-			[
-				{
-					"range": [
-						5,
-						6,
-						7
-					],
-					"name": "qc11"
-				},
-				{
-					"range": [
-						2,
-						7,
-						11
-					],
-					"name": "qc12"
-				}
-			],
-			[
-				{
-					"range": [
-						3,
-						6,
-						13
-					],
-					"name": "qc21"
-				},
-				{
-					"range": [
-						3,
-						6,
-						13
-					],
-					"name": "qc22"
-				}
-			]
-		],
-		[
-			[
-				{
-					"range": [
-						1,
-						5,
-						11
-					],
-					"name": "rc11"
-				},
-				{
-					"range": [
-						3,
-						5,
-						7
-					],
-					"name": "rc12"
-				}
-			],
-			[
-				{
-					"range": [
-						4,
-						5,
-						7
-					],
-					"name": "rc21"
-				},
-				{
-					"range": [
-						3,
-						6,
-						13
-					],
-					"name": "rc22"
-				}
-			]
-		]
-	]
-}
+d.create_number('triangular', 1, 5, 11, name='rc11')
+d.create_number('triangular', 3, 5, 7, name='rc12')
+
+d.create_number('triangular', 4, 5, 7, name='rc21')
+d.create_number('triangular', 3, 6, 13, name='rc22')
+
+reliability_comparisons = [
+    [d.rc11, d.rc12],
+    [d.rc21, d.rc22],
+]
+
+alternative_comparisons = [cost_comparisons, quality_comparisons, reliability_comparisons]
+
+# Аналитическая иерархия
+hierarchy_result = fuzzy_hierarchy_solver(criteria_weights, alternative_comparisons)
+print("Нечеткая аналитическая иерархия:", hierarchy_result)
 ```
-
-где: 
- * task_type - тип задачи ("pareto" - "Нечеткая граница Паретто", "fsum" - "Нечеткая взвешенная сумма", "pairs" - нечеткеи попарные сравения, "hier" - нечеткая аналитическая иерархия);
- * msa_data - данные;
- * domain - информация о домене для создания нечетких чисел (**"start"** - левая граница, **"stop"** - правая граница, **"step"** -  шаг);
- * numType - Тип функции принадлежности для создаваемых нечетких чисел ("triangular" -  теругольный тип, "trapezoidal" - трапецеидальные тип, "gauss" -  гауссовский);
- * criteria_weights - матрица попарных сравнений критериев (3 критерия), размерность - 3х3. В качестве данных выступают веса попарного сравнения каждого критерия с каждым, данные задаются нечеткими числами - ключ "range" - массив трех значений (так как выбранный тип создания треугольный) в следующей последовательности (a <= b <= c), для трапецеидальный чисел (a <= b <= c <= d), для гауссовских два числа (стандартное отклонение, среднее значение), name - название нечеткого числа;
- * comparassions - матрица попарного сравнения альтернатив по каждому критерию, размерность матрицы - 3х2х2, где 3 - число критериев, 2 - число альтернатив, данные задаются нечеткими числами - ключ "range" - массив трех значений (так как выбранный тип создания треугольный) в следующей последовательности (a <= b <= c), для трапецеидальный чисел (a <= b <= c <= d), для гауссовских два числа (стандартное отклонение, среднее значение), name - название нечеткого числа.
-
-
-
-Формат выходных данных .json:
-
-```json
-{
- "data": {"result":[28.811939239501953,22.971296310424805]}, 
- "message": "ok", 
- "status": 200}
-```
-
-где: 
- * result - Список построенных алгоритмом оценок (ранжирование по убыванию) для каждой альтернативы.
- * message - сообщение;
- * status - статус, код возврата сервера. 

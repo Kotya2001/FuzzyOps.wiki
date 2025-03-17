@@ -1,7 +1,7 @@
 # Инструкция по запуску тестов
 
 В папке `scr/fuzzyops/tests` располагаются тестовые сценарии работы алгоритмов библиотеки
-После установки библиотеки, можно запускать тесты с помощью следующих команд
+После установки библиотеки, можно запускать тесты с помощью команд, представленных ниже
  
 
 ## Тесты для нечетких чисел (фаззификация, дефаззификация, нечеткая арифметика)
@@ -39,5 +39,18 @@
  * `python -m unittest fuzzyops.tests.test_dominating.TestDominating.test_fuzzy_dominating_set` - Тестирование поиска доминирующего множества в нечетком графе, где соединение между узлами должно быть сильнее заданного нечеткого числа.
 
 
+### Модуль `fuzzyops/tests/test_sasolver.py`:
+ * `python -m unittest fuzzyops.tests.test_sasolver.TestSASolver.testCaseFullGraph` - Тестирование полного графа (с равным числом исполнителей и задач) каждый исполнитель может быть назначени на каждую задачу;
+ * `python -m unittest fuzzyops.tests.test_sasolver.TestSASolver.testCaseSparseGraph` - Тестирование случая (число исполнителей равно числу работ) каждый исполнитель может быть назначен какой-либо задаче (не обязательно всем задачам);
+ * `python -m unittest fuzzyops.tests.test_sasolver.TestSASolver.testCaseWorkersGTTasks` - Тестирование, где число работников может быть больше числа задач и каждый исполнитель может быть назначен на любую задачу;
+ * `python -m unittest fuzzyops.tests.test_sasolver.TestSASolver.testCaseTasksGTWorkers` - Тестирование, где число исполнителей меньше числа задач, и каждый работнико может быть назначен на любую задачу;
+ * `python -m unittest fuzzyops.tests.test_sasolver.TestSASolver.testCaseNoAssignments` - Тестирование, где работники не назначаются на задачи (не создается двудольный граф).
+
+
+## Тесты нечеткой логики
+
+### Модуль `fuzzyops/tests/test_fuzzy_logic.py`:
+ * `python -m unittest fuzzyops.tests.test_fuzzy_logic.TestFuzzyInference.test_fuzzy_inference_methods` - Тестирование нечеткого логического вывода;
+ * `python -m unittest fuzzyops.tests.test_fuzzy_logic.TestFuzzyInference.test_fuzzy_inference_defuzz` - Тестирование нечеткого логического вывода с использованием различных методов дефаззификации.
 
 

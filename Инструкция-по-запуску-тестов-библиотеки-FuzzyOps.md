@@ -25,3 +25,19 @@
  * `python -m unittest fuzzyops.tests.test_speed.TestSpeed.test_speed_cuda_prob_mul` - Теста на скорость операции умножения по вероятностному методу между нечеткими числами, на графическом процессоре;
 
 
+## Тесты алгоритмов на нечетких графах
+
+### Модуль `fuzzyops/tests/test_transport.py`:
+ * `python -m unittest fuzzyops.tests.test_transport.TestTransport.test_shortest_path` - Тестирование поиска кратчайшего пути в нечетком графе.
+
+### Модуль `fuzzyops/tests/test_factoring.py`:
+ * `python -m unittest fuzzyops.tests.test_factoring.TestFactoring.test_mle_clustering` - Тестирование кластеризации узлов в нечетком графе с использованием метода MLE.
+
+### Модуль `fuzzyops/tests/test_dominating.py`:
+ * `python -m unittest fuzzyops.tests.test_dominating.TestDominating.test_is_dominating` - Проверка, является ли заданное множество вершин доминирующим в нечетком графе;
+ * `python -m unittest fuzzyops.tests.test_dominating.TestDominating.test_dominating_set` - Тестирование поиска любого доминирующего множества в нечетком графе;
+ * `python -m unittest fuzzyops.tests.test_dominating.TestDominating.test_fuzzy_dominating_set` - Тестирование поиска доминирующего множества в нечетком графе, где соединение между узлами должно быть сильнее заданного нечеткого числа.
+
+
+
+

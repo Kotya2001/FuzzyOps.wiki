@@ -54,3 +54,53 @@
  * `python -m unittest fuzzyops.tests.test_fuzzy_logic.TestFuzzyInference.test_fuzzy_inference_defuzz` - Тестирование нечеткого логического вывода с использованием различных методов дефаззификации.
 
 
+## Тесты нечеткой оптимизации
+
+### Модуль `fuzzyops/tests/test_fuzzy_optimization.py`:
+ * `python -m unittest fuzzyops.tests.test_fuzzy_optimization.TestFuzzyOptimization.test_approximation` - Тестирование на проверку ошибки аппроксимации функции с помощью непрерывного алгоритма муравьиных колоний;
+ * `python -m unittest fuzzyops.tests.test_fuzzy_optimization.TestFuzzyOptimization.test_check_interactions` - Тестирование на проверку конкретного взаимодействия для конкретных нечетких чисел (коэффициентах при функиях);
+ * `python -m unittest fuzzyops.tests.test_fuzzy_optimization.TestFuzzyOptimization.test_check_simple_linear_opt` - Тестирование линейной оптимизации (небольшая задача);
+ * `python -m unittest fuzzyops.tests.test_fuzzy_optimization.TestFuzzyOptimization.test_check_complex_task_cpu` - Тестирование многокритериальной оптимизации при большом числе критериев, переменных и ограничений на ЦПУ;
+ * `python -m unittest fuzzyops.tests.test_fuzzy_optimization.TestFuzzyOptimization.test_check_complex_task_cpu` - Тест многокритериальной оптимизации при большом числе критериев, переменных и ограничений на ГПУ.
+
+
+## Тесты алгоритмов нечетких нейтронных сетей
+
+### Модуль `fuzzyops/tests/test_model.py`:
+ * `python -m unittest fuzzyops.tests.test_model.TestFuzzyNN.test_classification` - Тестирование задачи классификации;
+ * `python -m unittest fuzzyops.tests.test_model.TestFuzzyNN.test_regression` - Тестирование задачи регрессии;
+ * `python -m unittest fuzzyops.tests.test_model.TesCpuGPU.test_on_cpu` - Тестирование модели классификации на больших данных CPU;
+ * `python -m unittest fuzzyops.tests.test_model.TesCpuGPU.test_on_gpu` - Тестирование модели классификации на больших данных GPU.
+
+### Модуль `fuzzyops/tests/test_fuzzy_neural_net.py`:
+ * `python -m unittest fuzzyops.tests.test_fuzzy_neural_net.TestFuzzyNN.testNeuralNetPrediction` - Тестирование нечеткой нейронной сети (задача XOR);
+ * `python -m unittest fuzzyops.tests.test_fuzzy_neural_net.TestFuzzyNN.testNeuralNetCPUSpeed` - Тестирование нечетких нейронных сети на ЦПУ с большими данными;
+ * `python -m unittest fuzzyops.tests.test_fuzzy_neural_net.TestFuzzyNN.testNeuralNetGPUSpeed` - Тестирование нечетких нейронных сети на ГПУ с большими данными;
+
+
+## Тестирование классических алгоритмов многокритериального анализа с нечеткими переменными
+
+### Модуль `fuzzyops/tests/test_fuzzy_msa.py`:
+ * `python -m unittest fuzzyops.tests.test_fuzzy_msa.TestFuzzyMSA.testFuzzyParetoPrecision` - Тестирование Нечеткой границы Паретто;
+ * `python -m unittest fuzzyops.tests.test_fuzzy_msa.TestFuzzyMSA.testFuzzyParetoSpeed` - Тестирование Нечеткой границы Паретто на скорость выполнения;
+ * `python -m unittest fuzzyops.tests.test_fuzzy_msa.TestFuzzyMSA.testFuzzySumSpeedCPU` - Тестирование Нечеткой взвешенной суммы на скорость на CPU;
+ * `python -m unittest fuzzyops.tests.test_fuzzy_msa.TestFuzzyMSA.testFuzzySumSpeedGPU` - Тестирование Нечеткой взвешенной суммы на скорость на GPU;
+ * `python -m unittest fuzzyops.tests.test_fuzzy_msa.TestFuzzyMSA.testFuzzyPairwisePrecision` - Тестирование Нечетких парных сравнений;
+ * `python -m unittest fuzzyops.tests.test_fuzzy_msa.TestFuzzyMSA.testFuzzyPairwiseSpeed` - Тестирование Нечетких парных сравнений на скорость;
+ * `python -m unittest fuzzyops.tests.test_fuzzy_msa.TestFuzzyMSA.testFuzzyHierarchyPrecision` - Тестирование Нечеткой аналитической иерархии;
+ * `python -m unittest fuzzyops.tests.test_fuzzy_msa.TestFuzzyMSA.testFuzzyHierarchySpeed` - Тестирование Нечеткой аналитической иерархии на скорость.
+
+
+## Тестирование алгоритмов нечеткого прогнозирования
+
+### Модуль `fuzzyops/tests/test_prediction.py`:
+ * `python -m unittest fuzzyops.tests.test_prediction.TestFuzzyLR.testLinearRegression` - Тестирование нечеткой линейно регрессии на поиск параметров модели;
+ * `python -m unittest fuzzyops.tests.test_prediction.TestFuzzyLR.testPrediction` - Тест на прогнозирование значения из выборки нечеткой регрессией;
+
+
+## Тестирование нечетких аналитических сетей
+
+### Модуль `fuzzyops/tests/test_fan.py`:
+ * `python -m unittest fuzzyops.tests.test_fan.TestFAN.testSimpleGraph` - Тестирование простого аналитического графа;
+ * `python -m unittest fuzzyops.tests.test_fan.TestFAN.testComplexGraph` - Тестирование нечеткой аналитической сети с расчетом оценок на основе нечетких чисел;
+

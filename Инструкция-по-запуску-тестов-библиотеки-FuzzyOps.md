@@ -61,7 +61,7 @@
  * `python -m unittest fuzzyops.tests.test_fuzzy_optimization.TestFuzzyOptimization.test_check_interactions` - Тестирование на проверку конкретного взаимодействия для конкретных нечетких чисел (коэффициентах при функиях);
  * `python -m unittest fuzzyops.tests.test_fuzzy_optimization.TestFuzzyOptimization.test_check_simple_linear_opt` - Тестирование линейной оптимизации (небольшая задача);
  * `python -m unittest fuzzyops.tests.test_fuzzy_optimization.TestFuzzyOptimization.test_check_complex_task_cpu` - Тестирование многокритериальной оптимизации при большом числе критериев, переменных и ограничений на ЦПУ;
- * `python -m unittest fuzzyops.tests.test_fuzzy_optimization.TestFuzzyOptimization.test_check_complex_task_cpu` - Тест многокритериальной оптимизации при большом числе критериев, переменных и ограничений на ГПУ.
+ * `python -m unittest fuzzyops.tests.test_fuzzy_optimization.TestFuzzyOptimization.test_check_complex_task_gpu` - Тест многокритериальной оптимизации при большом числе критериев, переменных и ограничений на ГПУ.
 
 
 ## Тесты алгоритмов нечетких нейтронных сетей

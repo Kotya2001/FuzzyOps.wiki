@@ -1,182 +1,173 @@
-# Инструкция по работе с библиотекой
+# Instructions for working with the library
 
-## Ссылка на документацию к исходному коду библиотеки
+## Link to the library's source code documentation
 
  * https://fuzzyops.readthedocs.io/en/latest/
 
-## Нечеткие числа (физзификация, дефаззификация, нечеткая арифтемтика)
+## Fuzzy numbers (fuzzification, defuzzification, fuzzy arithmetic)
 
-### 1. Создание нечеткого числа
+### 1. Creating a fuzzy number
 
 ```python
 from fuzzyops.fuzzy_numbers import Domain
-# импорт класса Domain
-# Создание домена (универсального множества, 'minimax' метод минимаксный)
+# importing the Domain class
+# Creating a domain (universal set, 'minimax' method)
 d = Domain((1, 10, 1), name='d', method='minimax')
-# Создание домена (универсального множества, 'minimax' метод вероятностный)
+# Creating a domain (universal set, 'minimax' probabilistic method)
 d2 = Domain((1, 10, 1), name="d2", method='prob')
 
-# Создание нечетких чисел на домене d
+# Creating fuzzy numbers in the d domain
 d.create_number('triangular', 1, 3, 5, name='n1')
 d.create_number('trapezoidal', 1, 3, 5, 7, name='n2')
 d.create_number('gauss', 1, 5, name='n3')
 
-# Отобразит график нечеткого числа на домене
+# Displays a fuzzy number graph on the domain
 d.plot()
 ```
 
-### 2. Получение нечеткого числа
+### 2. Getting a fuzzy number
 
 ```python
 from fuzzyops.fuzzy_numbers import Domain
 
-# Создание домена (универсального множества, 'minimax' метод минимаксный)
+# Creating a domain (universal set, 'minimax' method)
 d = Domain((1, 10, 1), name='d', method='minimax')
 
 d.create_number('trapezoidal', 1, 3, 5, 7, name='n2')
 
-# трапецеидальное число
+# trapezoidal number
 fnum = d.get('n2') # or fnum = d.n2
-# степение уверенности
+# confidence degree
 vals = fnum.values
 
-# Получение степени уверенности для конкретного значения из домена (torch.Tensor)
+# Getting the confidence degree for a specific value from the domain (torch.Tensor)
 v = fnum(4)
 print(v.item())
 ```
 
-### 3. Операции между четким и нечетким числом
+### 3. Operations between a crisp and a fuzzy number
 
 ```python
 from fuzzyops.fuzzy_numbers import Domain
 
-# Создание домена (универсального множества, 'minimax' метод минимаксный)
+# Create a domain (universal set, 'minimax' method minimax)
 d = Domain((1, 10, 1), name='d', method='minimax')
 
-# Создание нечетких чисел на домене d
+# Creating fuzzy numbers on the d domain
 d.create_number('triangular', 1, 3, 5, name='n1')
 d.create_number('trapezoidal', 1, 3, 5, 7, name='n2')
 d.create_number('gauss', 1, 5, name='n3')
 
 
-# Суммирование 
+# Summation 
 s = d.n2 + 5
-# Суммирование 
+# Summation 
 r = d.n2 - 3
-# Умножение
+# Multiplication
 f = d.n1 * 4
 
 print(f)
 ```
 
-### 4. Операции между нечеткими числами
+### 4. Operations between fuzzy numbers
 
 ```python
 from fuzzyops.fuzzy_numbers import Domain
 
-# Создание домена (универсального множества, 'minimax' метод минимаксный)
+# Creating a domain (universal set, 'minimax' method)
 d = Domain((1, 10, 1), name='d', method='minimax')
 
-# Создание нечетких чисел на домене d
+# Creating fuzzy numbers on the d domain
 d.create_number('triangular', 1, 3, 5, name='n1')
 d.create_number('trapezoidal', 1, 3, 5, 7, name='n2')
 
-# Суммирование нечетких чисел
+# Summing fuzzy numbers
 s = d.n2 + d.n3
 
-# Противоположное нечеткое чисел
+# Opposing a fuzzy number
 neg = d.n1.negation
 
-# Терм "возможно"
+# Term "maybe"
 mb = d.n2.maybe
 
-# Отобразить гарафик нечеткого числа
+# Display the graph of the fuzzy number
 s.plot()
 mb.plot()
 ```
 
-### 5. Дефаззификация
+### 5. Defuzzification
 
 ```python
 from fuzzyops.fuzzy_numbers import Domain
 
-# Создание домена (универсального множества, 'minimax' метод минимаксный)
+# Creating a domain (universal set, 'minimax' method)
 d = Domain((1, 10, 1), name='d', method='minimax')
 
-# Создание нечетких чисел на домене d
+# Creating fuzzy numbers on the domain d
 d.create_number('trapezoidal', 1, 3, 5, 7, name='n2')
 
-# Дефаззификаци, методом правого максимума
+# Defuzzification, using the right-max method
 res1 = d.n2.defuzz('rmax')
-# методом центра тяжести
+# Using the center-of-gravity method
 res2 = d.n2.defuzz()
-# методом левого максимума
+# Using the left-max method
 lmax = d.n2.defuzz('lmax')
-# методом центрального максимума
+# Using the center-max method
 cmax = d.n2.defuzz('cmax')
 ```
 
-### 6. Вычисление нечетких чисел на GPU
+### 6. Computing fuzzy numbers on GPU
 
 ```python
 from fuzzyops.fuzzy_numbers import Domain
 
-# Создание домена (универсального множества, 'minimax' метод минимаксный)
+# Creating a domain (universal set, 'minimax' method minimax)
 d = Domain((1, 10, 1), name='d', method='minimax')
 
-# Создание нечетких чисел на домене d
+# Creating fuzzy numbers on the d domain
 d.create_number('triangular', 1, 3, 5, name='n1')
 d.create_number('trapezoidal', 1, 3, 5, 7, name='n2')
 
 d.to('cuda')
 
-# Суммирование нечетких чисел
+# Summing fuzzy numbers
 s = d.n1 + d.n2
 
 print(s)
 ```
 
-## Нечеткие графы (нечеткие факторные модели, отношения нечеткого доминирования, нечеткие транспортные графы)
+## Fuzzy graphs (fuzzy factor models, fuzzy dominance relations, fuzzy transportation graphs)
 
-### 1. Создание нечеткого графа
+### 1. Creating a fuzzy graph
 
 ```python
-# импорт класса нечеткого графа
+# importing the fuzzy graph class
 from fuzzyops.graphs.fuzzgraph import FuzzyGraph
 
-# создание нечеткого графа неориентированного графа (параметр edge_type = 'undirected')
-# с node_number_math_type (типом операций вычисления для вершин - 'min'),
-# с node_number_eq_type (типом операций сравнени для вершин - 'max')
-# с edge_number_math_type (типом операций вычисления для ребер - 'mean'),
-# с edge_number_eq_type (типом операций сравнени для ребер - 'base')
-# граф строится на треугольных числах
+# creating a fuzzy graph of an undirected graph (edge_type = 'undirected')
+# with node_number_math_type (type of calculation operations for vertices - 'min'),
+# with node_number_eq_type (type of comparison operations for vertices - 'max')
+# with edge_number_math_type (type of calculation operations for edges - 'mean'),
+# with edge_number_eq_type (type of comparison operations for edges - 'base')
+# the graph is built on triangular numbers
 graph = FuzzyGraph(
-    node_number_math_type='min',
-    node_number_eq_type='max',
-    edge_number_math_type='mean',
-    edge_number_eq_type='base', )
+ node_number_math_type='min',
+ node_number_eq_type='max',
+ edge_number_math_type='mean',
+ edge_number_eq_type='base', )
 
-# добавление вершин
+# adding vertices
 for i in range(10):
-    graph.add_node()
+ graph.add_node()
 
-# добавление ребер с назначением им нечеткого числа
+# adding edges with an assigned fuzzy number
 graph.add_edge(0, 2, [3, 1, 1])
 graph.add_edge(0, 1, [2, 1, 1])
 graph.add_edge(1, 3, [5, 1, 1])
 graph.add_edge(1, 4, [1, 1, 1])
 graph.add_edge(2, 5, [6, 1, 1])
 graph.add_edge(2, 3, [4, 1, 1])
-graph.add_edge(3, 6, [3, 1, 1])
-graph.add_edge(4, 7, [4, 1, 1])
-graph.add_edge(5, 6, [4, 1, 1])
-graph.add_edge(5, 8, [2, 1, 1])
-graph.add_edge(6, 7, [5, 1, 1])
-graph.add_edge(7, 9, [3, 1, 1])
-graph.add_edge(8, 9, [3, 1, 1])
-
-# получение матрицы инцедентности
-matrix = graph.get_adjacency_matrix()
+grap
 ```
 
 ### 2. Поиск кратчайшего расстояние между вершинами
